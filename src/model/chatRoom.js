@@ -1,16 +1,16 @@
-import mongoose from "mongoose";
-import { v4 as uuidv4 } from "uuid";
+import mongoose from 'mongoose';
+import { v4 as uuidv4 } from 'uuid';
 
 export const CHAT_ROOM_TYPES = {
-  CONSUMER_TO_CONSUMER: "consumer-to-consumer",
-  CONSUMER_TO_SUPPORT: "consumer-to-support",
+  CONSUMER_TO_CONSUMER: 'consumer-to-consumer',
+  CONSUMER_TO_SUPPORT: 'consumer-to-support',
 };
 
 const chatRoomSchema = new mongoose.Schema(
   {
     _id: {
       type: String,
-      default: () => uuidv4().replace(/\-/g, ""),
+      default: () => uuidv4().replace(/\-/g, ''),
     },
     userIds: Array,
     type: String,
@@ -18,7 +18,7 @@ const chatRoomSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    collection: "chatrooms",
+    collection: 'chatrooms',
   }
 );
 
@@ -38,7 +38,11 @@ chatRoomSchema.statics.getChatRoomByRoomId = async function (roomId) {
   }
 };
 
-chatRoomSchema.statics.initiateChat = async function (userIds, type, chatInitiator) {
+chatRoomSchema.statics.initiateChat = async function (
+  userIds,
+  type,
+  chatInitiator
+) {
   try {
     const availableRoom = await this.findOne({
       userIds: {
@@ -51,7 +55,7 @@ chatRoomSchema.statics.initiateChat = async function (userIds, type, chatInitiat
     if (availableRoom) {
       return {
         isNew: false,
-        message: "retrieving an old chat room",
+        message: 'retrieving an old chat room',
         chatRoomId: availableRoom._doc._id,
         type: availableRoom._doc.type,
       };
@@ -61,7 +65,7 @@ chatRoomSchema.statics.initiateChat = async function (userIds, type, chatInitiat
 
     return {
       isNew: true,
-      message: "creating a new chatroom",
+      message: 'creating a new chatroom',
       chatRoomId: newRoom._doc._id,
       type: newRoom._doc.type,
     };
@@ -70,4 +74,4 @@ chatRoomSchema.statics.initiateChat = async function (userIds, type, chatInitiat
   }
 };
 
-export default mongoose.model("ChatRoom", chatRoomSchema);
+export default mongoose.model('ChatRoom', chatRoomSchema);

@@ -1,8 +1,8 @@
-import mongoose from "mongoose";
-import { v4 as uuidv4 } from "uuid";
+import mongoose from 'mongoose';
+import { v4 as uuidv4 } from 'uuid';
 
 const MESSAGE_TYPES = {
-  TYPE_TEXT: "text",
+  TYPE_TEXT: 'text',
 };
 
 const readByRecipientSchema = new mongoose.Schema(
@@ -21,7 +21,7 @@ const chatMessageSchema = new mongoose.Schema(
   {
     _id: {
       type: String,
-      default: () => uuidv4().replace(/\-/g, ""),
+      default: () => uuidv4().replace(/\-/g, ''),
     },
     chatRoomId: String,
     message: mongoose.Schema.Types.Mixed,
@@ -34,7 +34,7 @@ const chatMessageSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    collection: "chatmessages",
+    collection: 'chatmessages',
   }
 );
 
@@ -55,44 +55,44 @@ chatMessageSchema.statics.createPostInChatRoom = async function (
       { $match: { _id: post._id } },
       {
         $lookup: {
-          from: "users",
-          localField: "postedByUser",
-          foreignField: "_id",
-          as: "postedByUser",
+          from: 'users',
+          localField: 'postedByUser',
+          foreignField: '_id',
+          as: 'postedByUser',
         },
       },
-      { $unwind: "$postedByUser" },
+      { $unwind: '$postedByUser' },
       {
         $lookup: {
-          from: "chatrooms",
-          localField: "chatRoomId",
-          foreignField: "_id",
-          as: "chatRoomInfo",
+          from: 'chatrooms',
+          localField: 'chatRoomId',
+          foreignField: '_id',
+          as: 'chatRoomInfo',
         },
       },
-      { $unwind: "$chatRoomInfo" },
-      { $unwind: "$chatRoomInfo.userIds" },
+      { $unwind: '$chatRoomInfo' },
+      { $unwind: '$chatRoomInfo.userIds' },
       {
         $lookup: {
-          from: "users",
-          localField: "chatRoomInfo.userIds",
-          foreignField: "_id",
-          as: "chatRoomInfo.userProfile",
+          from: 'users',
+          localField: 'chatRoomInfo.userIds',
+          foreignField: '_id',
+          as: 'chatRoomInfo.userProfile',
         },
       },
-      { $unwind: "$chatRoomInfo.userProfile" },
+      { $unwind: '$chatRoomInfo.userProfile' },
       {
         $group: {
-          _id: "$chatRoomInfo._id",
-          postId: { $last: "$_id" },
-          chatRoomId: { $last: "$chatRoomInfo._id" },
-          message: { $last: "$message" },
-          type: { $last: "$type" },
-          postedByUser: { $last: "$postedByUser" },
-          readByRecipients: { $last: "$readByRecipients" },
-          chatRoomInfo: { $addToSet: "$chatRoomInfo.userProfile" },
-          createdAt: { $last: "$createdAt" },
-          updatedAt: { $last: "$updatedAt" },
+          _id: '$chatRoomInfo._id',
+          postId: { $last: '$_id' },
+          chatRoomId: { $last: '$chatRoomInfo._id' },
+          message: { $last: '$message' },
+          type: { $last: '$type' },
+          postedByUser: { $last: '$postedByUser' },
+          readByRecipients: { $last: '$readByRecipients' },
+          chatRoomInfo: { $addToSet: '$chatRoomInfo.userProfile' },
+          createdAt: { $last: '$createdAt' },
+          updatedAt: { $last: '$updatedAt' },
         },
       },
     ]);
@@ -113,13 +113,13 @@ chatMessageSchema.statics.getConversationByRoomId = async function (
       { $sort: { createdAt: -1 } },
       {
         $lookup: {
-          from: "users",
-          localField: "postedByUser",
-          foreignField: "_id",
-          as: "postedByUser",
+          from: 'users',
+          localField: 'postedByUser',
+          foreignField: '_id',
+          as: 'postedByUser',
         },
       },
-      { $unwind: "$postedByUser" },
+      { $unwind: '$postedByUser' },
       { $skip: options.page * options.limit },
       { $limit: options.limit },
       { $sort: { createdAt: 1 } },
@@ -137,7 +137,7 @@ chatMessageSchema.statics.markMessageRead = async function (
     return this.updateMany(
       {
         chatRoomId,
-        "readByRecipients.readByUserId": { $ne: currentUserOnlineId },
+        'readByRecipients.readByUserId': { $ne: currentUserOnlineId },
       },
       {
         $addToSet: {
@@ -161,64 +161,64 @@ chatMessageSchema.statics.getRecentConversation = async function (
       { $match: { chatRoomId: { $in: chatRoomIds } } },
       {
         $group: {
-          _id: "$chatRoomId",
-          messageId: { $last: "$_id" },
-          chatRoomId: { $last: "$chatRoomId" },
-          message: { $last: "$message" },
-          type: { $last: "$type" },
-          postedByUser: { $last: "$postedByUser" },
-          createdAt: { $last: "$createdAt" },
-          readByRecipients: { $last: "$readByRecipients" },
+          _id: '$chatRoomId',
+          messageId: { $last: '$_id' },
+          chatRoomId: { $last: '$chatRoomId' },
+          message: { $last: '$message' },
+          type: { $last: '$type' },
+          postedByUser: { $last: '$postedByUser' },
+          createdAt: { $last: '$createdAt' },
+          readByRecipients: { $last: '$readByRecipients' },
         },
       },
       { $sort: { createdAt: -1 } },
       {
         $lookup: {
-          from: "users",
-          localField: "postedByUser",
-          foreignField: "_id",
-          as: "postedByUser",
+          from: 'users',
+          localField: 'postedByUser',
+          foreignField: '_id',
+          as: 'postedByUser',
         },
       },
-      { $unwind: "$postedByUser" },
+      { $unwind: '$postedByUser' },
       {
         $lookup: {
-          from: "chatrooms",
-          localField: "_id",
-          foreignField: "_id",
-          as: "roomInfo",
+          from: 'chatrooms',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'roomInfo',
         },
       },
-      { $unwind: "$roomInfo" },
-      { $unwind: "$roomInfo.userIds" },
+      { $unwind: '$roomInfo' },
+      { $unwind: '$roomInfo.userIds' },
       {
         $lookup: {
-          from: "users",
-          localField: "roomInfo.userIds",
-          foreignField: "_id",
-          as: "roomInfo.userProfile",
+          from: 'users',
+          localField: 'roomInfo.userIds',
+          foreignField: '_id',
+          as: 'roomInfo.userProfile',
         },
       },
-      { $unwind: "$readByRecipients" },
+      { $unwind: '$readByRecipients' },
       {
         $lookup: {
-          from: "users",
-          localField: "readByRecipients.readByUserId",
-          foreignField: "_id",
-          as: "readByRecipients.readByUser",
+          from: 'users',
+          localField: 'readByRecipients.readByUserId',
+          foreignField: '_id',
+          as: 'readByRecipients.readByUser',
         },
       },
       {
         $group: {
-          _id: "$roomInfo._id",
-          messageId: { $last: "$messageId" },
-          chatRoomId: { $last: "$chatRoomId" },
-          message: { $last: "$message" },
-          type: { $last: "$type" },
-          postedByUser: { $last: "$postedByUser" },
-          readByRecipients: { $addToSet: "$readByRecipients" },
-          roomInfo: { $addToSet: "$roomInfo.userProfile" },
-          createdAt: { $last: "$createdAt" },
+          _id: '$roomInfo._id',
+          messageId: { $last: '$messageId' },
+          chatRoomId: { $last: '$chatRoomId' },
+          message: { $last: '$message' },
+          type: { $last: '$type' },
+          postedByUser: { $last: '$postedByUser' },
+          readByRecipients: { $addToSet: '$readByRecipients' },
+          roomInfo: { $addToSet: '$roomInfo.userProfile' },
+          createdAt: { $last: '$createdAt' },
         },
       },
       { $skip: options.page * options.limit },
@@ -229,4 +229,4 @@ chatMessageSchema.statics.getRecentConversation = async function (
   }
 };
 
-export default mongoose.model("ChatMessage", chatMessageSchema);
+export default mongoose.model('ChatMessage', chatMessageSchema);

@@ -1,12 +1,12 @@
-import makeValidation from "@withvoid/make-validation";
-import ChatRoomModel, { CHAT_ROOM_TYPES } from "../model/chatRoom.js";
-import ChatMessageModel from "../model/chatMessage.js";
-import UserModel from "../model/user.js";
+import makeValidation from '@withvoid/make-validation';
+import ChatRoomModel, { CHAT_ROOM_TYPES } from '../model/chatRoom.js';
+import ChatMessageModel from '../model/chatMessage.js';
+import UserModel from '../model/user.js';
 
 export default {
   initiate: async (req, res) => {
     try {
-      const validation = makeValidation(types => ({
+      const validation = makeValidation((types) => ({
         payload: req.body,
         checks: {
           userIds: {
@@ -38,7 +38,7 @@ export default {
     try {
       const { roomId } = req.params;
 
-      const validation = makeValidation(types => ({
+      const validation = makeValidation((types) => ({
         payload: req.body,
         checks: {
           messageText: { type: types.string },
@@ -53,7 +53,7 @@ export default {
         req.userId
       );
 
-      global.io.sockets.in(roomId).emit("new message", { message: post });
+      global.io.sockets.in(roomId).emit('new message', { message: post });
 
       return res.status(200).json({ success: true, post });
     } catch (error) {
@@ -69,7 +69,7 @@ export default {
       };
 
       const rooms = await ChatRoomModel.getChatRoomsByUserId(req.userId);
-      const roomIds = rooms.map(r => r._id);
+      const roomIds = rooms.map((r) => r._id);
 
       const conversation = await ChatMessageModel.getRecentConversation(
         roomIds,
@@ -91,7 +91,7 @@ export default {
       if (!room) {
         return res.status(400).json({
           success: false,
-          message: "No room exists for this id",
+          message: 'No room exists for this id',
         });
       }
 
@@ -121,14 +121,11 @@ export default {
       if (!room) {
         return res.status(400).json({
           success: false,
-          message: "No room exists for this id",
+          message: 'No room exists for this id',
         });
       }
 
-      const result = await ChatMessageModel.markMessageRead(
-        roomId,
-        req.userId
-      );
+      const result = await ChatMessageModel.markMessageRead(roomId, req.userId);
 
       return res.status(200).json({ success: true, data: result });
     } catch (error) {

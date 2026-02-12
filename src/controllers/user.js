@@ -1,5 +1,5 @@
-import makeValidation from "@withvoid/make-validation";
-import UserModel, { USER_TYPES } from "../model/user.js";
+import makeValidation from '@withvoid/make-validation';
+import UserModel, { USER_TYPES } from '../model/user.js';
 
 export default {
   onGetAllUsers: async (req, res) => {
@@ -22,7 +22,7 @@ export default {
 
   onCreateUser: async (req, res) => {
     try {
-      const validation = makeValidation(types => ({
+      const validation = makeValidation((types) => ({
         payload: req.body,
         checks: {
           firstName: { type: types.string },
